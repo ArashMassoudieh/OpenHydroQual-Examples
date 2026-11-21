@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="840 840 920 366" class="ohq-diagram" style="max-width:460px" role="img" aria-label="Model diagram">
+<defs><marker id="arr" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="d-arrow"/></marker></defs>
+<g class="d-link" data-name="Spillway"><title>Spillway (Overflow_Spillway)</title><path d="M1100.0 1000.0 L1300.0 1000.0 L1500.0 1000.0" marker-mid="url(#arr)"/></g>
+<g class="d-node" data-name="Reservoir"><title>Reservoir (Level_Pool_Reservoir)</title><rect x="900" y="900" width="200" height="200" rx="16"/>
+<image href="icons/Reservoir_template.png" x="922" y="922" width="156" height="156"/>
+<text x="1000" y="1118" font-size="14" text-anchor="middle">Reservoir</text></g>
+<g class="d-node" data-name="River"><title>River (fixed_head)</title><rect x="1500" y="900" width="200" height="200" rx="16"/>
+<image href="icons/fixedhead.png" x="1522" y="922" width="156" height="156"/>
+<text x="1600" y="1118" font-size="14" text-anchor="middle">River</text></g>
+</svg>

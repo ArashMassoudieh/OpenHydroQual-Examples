@@ -1850,6 +1850,47 @@
    "thumb": "examples/gate-weir-control/thumb.svg"
   },
   {
+   "id": "reservoir-flood-routing",
+   "title": "Reservoir Flood Routing Through an Ogee Spillway",
+   "track": "hyd",
+   "level": 2,
+   "status": "ready",
+   "summary": "A flood hydrograph peaking at 566 m\u00b3/s (20,000 cfs) passes through a level-pool reservoir with an uncontrolled ogee spillway. The reservoir stores part of the flood, so the spillway peak is 26 % lower and about 6 hours later, matching storage-indication (modified Puls) routing by hand within 1 %.",
+   "plugins": [
+    "Reservoir_operation"
+   ],
+   "features": [
+    "Level-pool routing",
+    "Ogee spillway rating",
+    "Power-law elevation-storage curve",
+    "Peak attenuation and lag",
+    "Modified Puls check"
+   ],
+   "keywords": [
+    "reservoir",
+    "flood routing",
+    "level pool routing",
+    "storage routing",
+    "modified puls",
+    "storage indication",
+    "spillway",
+    "ogee spillway",
+    "overflow spillway",
+    "weir",
+    "discharge coefficient",
+    "elevation storage curve",
+    "stage storage",
+    "attenuation",
+    "peak reduction",
+    "lag",
+    "dam",
+    "inflow hydrograph",
+    "outflow hydrograph",
+    "flood control"
+   ],
+   "thumb": "examples/reservoir-flood-routing/thumb.svg"
+  },
+  {
    "id": "reservoir-operation",
    "title": "Reservoir Operation Rule",
    "track": "hyd",
