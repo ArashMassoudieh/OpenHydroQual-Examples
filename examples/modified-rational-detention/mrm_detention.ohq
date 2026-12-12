@@ -1,0 +1,25 @@
+loadtemplate; filename = main_components.json
+addtemplate; filename = Pond_Plugin.json
+create block;type=Pond,name=Pond_30min,Storage=0[m~^3],alpha=2500,alpha_multiplier=1,beta=1,bottom_elevation=0[m],inflow=inflow_30min.csv,Precipitation=,Evapotranspiration=,_width=200,_height=200,x=100,y=100
+create block;type=Pond,name=Pond_60min,Storage=0[m~^3],alpha=2500,alpha_multiplier=1,beta=1,bottom_elevation=0[m],inflow=inflow_60min.csv,Precipitation=,Evapotranspiration=,_width=200,_height=200,x=400,y=100
+create block;type=Pond,name=Pond_92min,Storage=0[m~^3],alpha=2500,alpha_multiplier=1,beta=1,bottom_elevation=0[m],inflow=inflow_92min.csv,Precipitation=,Evapotranspiration=,_width=200,_height=200,x=700,y=100
+create block;type=Pond,name=Pond_120min,Storage=0[m~^3],alpha=2500,alpha_multiplier=1,beta=1,bottom_elevation=0[m],inflow=inflow_120min.csv,Precipitation=,Evapotranspiration=,_width=200,_height=200,x=1000,y=100
+create block;type=Pond,name=Pond_150min,Storage=0[m~^3],alpha=2500,alpha_multiplier=1,beta=1,bottom_elevation=0[m],inflow=inflow_150min.csv,Precipitation=,Evapotranspiration=,_width=200,_height=200,x=1300,y=100
+create block;type=Pond,name=Routed_60min,Storage=0[m~^3],alpha=2500,alpha_multiplier=1,beta=1,bottom_elevation=0[m],inflow=inflow_60min.csv,Precipitation=,Evapotranspiration=,_width=200,_height=200,x=400,y=900
+create block;type=Pond,name=Routed_92min,Storage=0[m~^3],alpha=2500,alpha_multiplier=1,beta=1,bottom_elevation=0[m],inflow=inflow_92min.csv,Precipitation=,Evapotranspiration=,_width=200,_height=200,x=1000,y=900
+create block;type=fixed_head,name=Outfall,head=0[m],Storage=100000[m~^3],area=1[m~^2],_width=200,_height=200,x=700,y=500
+create link;type=User_flow,name=Release_30min,from=Pond_30min,to=Outfall,flow=release_30min.csv
+create link;type=User_flow,name=Release_60min,from=Pond_60min,to=Outfall,flow=release_60min.csv
+create link;type=User_flow,name=Release_92min,from=Pond_92min,to=Outfall,flow=release_92min.csv
+create link;type=User_flow,name=Release_120min,from=Pond_120min,to=Outfall,flow=release_120min.csv
+create link;type=User_flow,name=Release_150min,from=Pond_150min,to=Outfall,flow=release_150min.csv
+create link;type=orifice,name=Orifice_60min,from=Routed_60min,to=Outfall,orifice_area=0.407[m~^2],head_loss_coefficient=0.6
+create link;type=orifice,name=Orifice_92min,from=Routed_92min,to=Outfall,orifice_area=0.407[m~^2],head_loss_coefficient=0.6
+setvalue; object=system, quantity=alloutputfile, value=output.txt
+setvalue; object=system, quantity=simulation_start_time, value=0
+setvalue; object=system, quantity=simulation_end_time, value=0.25
+setvalue; object=system, quantity=initial_time_step, value=0.00002
+setvalue; object=system, quantity=minimum_timestep, value=1e-07
+setvalue; object=system, quantity=write_interval, value=1
+setvalue; object=system, quantity=timestep_clamp_series, value=All time series
+setvalue; object=system, quantity=max_timestep_increase_factor, value=1

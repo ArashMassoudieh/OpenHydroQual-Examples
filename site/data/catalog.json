@@ -963,6 +963,47 @@
    "thumb": "examples/infiltration-basin/thumb.svg"
   },
   {
+   "id": "modified-rational-detention",
+   "title": "Modified Rational Method for Detention Pond Design",
+   "track": "storm",
+   "level": 2,
+   "status": "ready",
+   "summary": "Sizes a detention pond with the modified rational method. Five ponds, each fed by a trapezoidal rational-method hydrograph for a different storm duration and drained by the method's triangular release, give the required storage against duration in one run; the largest, 7,275 m\u00b3 (5.90 ac-ft) at 91.6 minutes, matches the textbook answer. Two more ponds route the same storms through a real orifice and need about 18% less storage.",
+   "plugins": [
+    "Pond_Plugin"
+   ],
+   "features": [
+    "Modified rational method",
+    "Critical storm duration",
+    "Detention storage sizing",
+    "Imposed release hydrograph",
+    "Orifice routing comparison"
+   ],
+   "keywords": [
+    "modified rational method",
+    "mrm",
+    "rational method",
+    "detention",
+    "detention basin",
+    "detention pond",
+    "storage volume",
+    "critical duration",
+    "storm duration",
+    "idf curve",
+    "intensity duration frequency",
+    "time of concentration",
+    "runoff coefficient",
+    "allowable release",
+    "pre-development peak",
+    "trapezoidal hydrograph",
+    "triangular hydrograph",
+    "orifice",
+    "level pool routing",
+    "stormwater management"
+   ],
+   "thumb": "examples/modified-rational-detention/thumb.svg"
+  },
+  {
    "id": "storm-sewer-network",
    "title": "Storm Sewer Network with Modified Rational Method Catchments",
    "track": "storm",

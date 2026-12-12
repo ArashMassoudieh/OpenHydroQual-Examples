@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modified Rational Method for Detention Pond Design · OpenHydroQual Examples</title>
+<meta name="description" content="Sizes a detention pond with the modified rational method. Five ponds, each fed by a trapezoidal rational-method hydrograph for a different storm duration and drained by the method&#x27;s triangular release, give the required storage against duration in one run; the largest, 7,275 m³ (5.90 ac-ft) at 91.6 minutes, matches the textbook answer. Two more ponds route the same storms through a real orifice and need about 18% less storage.">
+<meta name="keywords" content="modified rational method, mrm, rational method, detention, detention basin, detention pond, storage volume, critical duration, storm duration, idf curve, intensity duration frequency, time of concentration, runoff coefficient, allowable release, pre-development peak, trapezoidal hydrograph, triangular hydrograph, orifice, level pool routing, stormwater management">
+<link rel="icon" href="../../assets/ohq.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/style.css"><link rel="stylesheet" href="../../assets/example.css">
+</head><body style="--c:#5b9a2c">
+<header class="topbar"><div class="wrap topbar-inner">
+<a class="brand" href="https://openhydroqual.com"><img src="../../assets/ohq.png" alt="" width="32" height="32"><span>OpenHydroQual</span></a>
+<nav class="topnav"><a href="https://openhydroqual.com">Home</a><a href="../../" aria-current="page">Examples</a>
+<a href="../../#docs">Documentation</a><a href="https://github.com/ArashMassoudieh/OpenHydroQual/releases">Download</a></nav>
+</div></header>
+<section class="ex-hero"><div class="wrap">
+<a class="crumb" href="../../">← All examples</a>
+<div class="ex-track">Stormwater &amp; Green Infrastructure</div>
+<h1>Modified Rational Method for Detention Pond Design</h1>
+<p class="lede">Sizes a detention pond with the modified rational method. Five ponds, each fed by a trapezoidal rational-method hydrograph for a different storm duration and drained by the method&#x27;s triangular release, give the required storage against duration in one run; the largest, 7,275 m³ (5.90 ac-ft) at 91.6 minutes, matches the textbook answer. Two more ponds route the same storms through a real orifice and need about 18% less storage.</p>
+<div class="ex-meta"><span class="level"><b class='f'></b><b class='f'></b><b class=''></b><span>Intermediate</span></span><a class='plug' href='../../?plugin=Pond_Plugin'>Pond_Plugin</a></div>
+</div></section>
+<main class="wrap ex-main">
+<aside class="ex-side">
+  <div class="dlbox">
+    <a class="btn primary big" href="../../downloads/modified-rational-detention.zip" download>Download model (.zip)</a>
+    <div class="muted">63 KB · 11 files · open <code>mrm_detention.ohq</code> in OpenHydroQual and press Run</div>
+    
+  </div>
+  <nav class="toc"><b>On this page</b>
+    <a href="#overview">Overview</a><a href="#diagram">Model diagram</a><a href="#components">Components</a>
+    <a href="#inputs">Input files</a><a href="#settings">Simulation settings</a>
+    <a href="#results">Results</a>
+  </nav>
+</aside>
+<article class="ex-body">
+<section id="overview" class="prose"><h2>What this model represents</h2>
+<p>A detention pond for a developed site must limit the post-development peak flow to an allowable release Q_A, usually the pre-development peak. Sizing it needs a volume, and the rational method gives only a peak flow. The rational method uses the storm whose duration equals the time of concentration t_c, because that storm gives the highest peak. For detention, longer storms matter more: their intensity is lower, but they last longer, and with the release capped at Q_A they leave more water in storage, up to the point where the falling intensity wins. The <strong>modified rational method</strong> therefore repeats the rational method for storm durations t_D ≥ t_c, computes the storage each one needs, and keeps the duration that needs the most (the critical duration).</p>
+<p>This model follows the worked example of the method in Mays (2010), §15.4.3, Example 15.4.3:</p>
+<table>
+<thead>
+<tr>
+<th>Quantity</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Drainage area A</td>
+<td>12.70 ha (31.39 ac)</td>
+</tr>
+<tr>
+<td>Runoff coefficient C (developed)</td>
+<td>0.95</td>
+</tr>
+<tr>
+<td>Time of concentration t_c</td>
+<td>21.2 min</td>
+</tr>
+<tr>
+<td>Allowable release Q_A (pre-development peak)</td>
+<td>1.673 m³/s (59.08 cfs)</td>
+</tr>
+<tr>
+<td>IDF curve</td>
+<td>i = 97.86 / (t_D + 16.4)^0.76 (i in in/h, t_D in min), that is i = 2,485.6 / (t_D + 16.4)^0.76 in mm/h</td>
+</tr>
+</tbody>
+</table>
+<p>Five ponds each receive the rational-method hydrograph of one storm duration (30, 60, 91.6, 120 and 150 min) and release water as the method assumes, so one run gives the required storage against duration. Two more ponds route two of the storms through an orifice sized for Q_A, to show how the method's assumed release compares with a real outlet.</p>
+<p>This example is a different use of the rational method from the <a href="../storm-sewer-network/">Storm Sewer Network with Modified Rational Method Catchments</a> example. There, the <strong>Catchment (MRM)</strong> block is a nonlinear-reservoir catchment whose outflow approaches the rational peak C·i·A during a long enough storm; it produces runoff hydrographs for a sewer network. It does not size storage. The detention-sizing procedure here uses ordinary Pond blocks and imposed time series.</p>
+<h2>How it works</h2>
+<p><strong>Inflow hydrograph.</strong> For a storm of duration t_D, the rational method gives a constant peak</p>
+<p>Q_p = C · i(t_D) · A</p>
+<p>with Q_p in cfs, i in in/h and A in acres, as in the textbook (which omits the factor 1.008 that converts ac·in/h to ft³/s; the SI form C·i·A/360 with i in mm/h and A in ha gives peaks 0.8% higher). The inflow is a trapezoid: it rises linearly over t_c to Q_p, stays at Q_p until t_D and recedes linearly to zero at t_D + t_c. Its volume is Q_p · t_D. Each <code>inflow_*.csv</code> file holds the four corner points, converted to m³/day; OpenHydroQual interpolates linearly between them.</p>
+<p><strong>Release hydrograph.</strong> The method assumes the outflow rises linearly from zero to Q_A at the end of the storm (t = t_D) and falls to zero at t_D + t_c. Each <code>User_flow</code> link (from <code>main_components</code>) imposes this triangle from a <code>release_*.csv</code> file, whatever the water level. Its volume is Q_A · (t_D + t_c)/2.</p>
+<p><strong>Storage.</strong> Each pond is a <code>Pond</code> block (from <code>Pond_Plugin</code>) with</p>
+<p>dS/dt = Q_in(t) − Q_out(t)</p>
+<p>Since Q_p ≥ Q_A for every duration modelled, the inflow is never below the release, and the storage keeps growing until both end at t_D + t_c. The maximum storage is therefore the difference of the two volumes. With Q in cfs and times in minutes:</p>
+<p>V_s(t_D) = 60 · Q_p · t_D − 30 · Q_A · (t_D + t_c)  (ft³)</p>
+<p>The critical duration maximizes V_s. Setting dV_s/dt_D = 0 numerically gives t_D = 91.6 min, Q_p = 83.12 cfs (2.354 m³/s) and V_s = 256,914 ft³ = 7,275 m³ (5.90 ac-ft).</p>
+<p><strong>Routed ponds.</strong> <code>Routed_60min</code> and <code>Routed_92min</code> receive the 60-minute and 91.6-minute inflows, but drain through an <code>orifice</code> link to the outfall:</p>
+<p>Q_orifice = 86400 · C_d · A_o · [19.6 · (H − H_out)]₊^0.5  (m³/day)</p>
+<p>with C_d = 0.6, A_o = 0.407 m² and H_out = 0 m, the pond floor, so the driving head is the water depth d. The pond is a vertical-walled basin, S = α·d^β with α = 2,500 m² and β = 1; OpenHydroQual computes the depth as d = [S²/(α·(S + 0.1))]^(1/β), which equals S/α except within a fraction of a cubic metre of empty. The orifice area was chosen with a separate scan of storm durations from 30 to 120 min (level-pool routing of the same trapezoidal inflows): with 0.407 m², the highest routed peak outflow, 1.672 m³/s, comes from a storm of about 64 minutes and just equals Q_A. The 60-minute storm in the model is within 0.1% of that peak.</p>
+<p><strong>Time stepping.</strong> The hydrographs have corners every few minutes. The model sets <code>timestep_clamp_series</code> to "All time series" so that steps stop at the corners, and keeps the time step fixed at 2 × 10⁻⁵ day (1.7 s) by setting <code>max_timestep_increase_factor</code> to 1. With the default growing step, the first-order implicit solver smooths the orifice ponds' peaks by about 0.4%; with this step the storages agree with the hand formula to five figures. The run takes about two seconds.</p>
+<h2>What to look for in the results</h2>
+<table>
+<thead>
+<tr>
+<th>Storm duration t_D</th>
+<th>Intensity i</th>
+<th>Peak inflow Q_p</th>
+<th>V_s, hand formula</th>
+<th>V_s, OpenHydroQual</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>30 min</td>
+<td>134.6 mm/h (5.30 in/h)</td>
+<td>4.473 m³/s (157.97 cfs)</td>
+<td>5,482 m³ (4.44 ac-ft)</td>
+<td>5,482 m³</td>
+</tr>
+<tr>
+<td>60 min</td>
+<td>92.1 mm/h (3.63 in/h)</td>
+<td>3.062 m³/s (108.14 cfs)</td>
+<td>6,948 m³ (5.63 ac-ft)</td>
+<td>6,948 m³</td>
+</tr>
+<tr>
+<td><strong>91.6 min</strong></td>
+<td><strong>70.8 mm/h (2.79 in/h)</strong></td>
+<td><strong>2.354 m³/s (83.12 cfs)</strong></td>
+<td><strong>7,275 m³ (5.90 ac-ft)</strong></td>
+<td><strong>7,275 m³</strong></td>
+</tr>
+<tr>
+<td>120 min</td>
+<td>59.3 mm/h (2.33 in/h)</td>
+<td>1.971 m³/s (69.61 cfs)</td>
+<td>7,105 m³ (5.76 ac-ft)</td>
+<td>7,105 m³</td>
+</tr>
+<tr>
+<td>150 min</td>
+<td>51.0 mm/h (2.01 in/h)</td>
+<td>1.695 m³/s (59.85 cfs)</td>
+<td>6,660 m³ (5.40 ac-ft)</td>
+<td>6,660 m³</td>
+</tr>
+</tbody>
+</table>
+<p><img alt="Required storage against storm duration: the hand formula of the modified rational method (line) and the maximum storage of each OpenHydroQual pond (points)." src="results/critical_duration.png" /></p>
+<ul>
+<li><strong>The critical duration.</strong> Storage rises steeply with duration up to about an hour, peaks at 91.6 min and falls slowly after. The curve is flat near its maximum: any duration between 76 and 109 min needs within 1% of the design volume.</li>
+<li><strong>Model against hand calculation.</strong> Each pond reaches its maximum storage at t_D + t_c (for example 112.8 min for the 91.6-minute storm), and the five maxima match the formula to within 1 m³. The model is a check on the arithmetic, and the same ponds can be reused with a different IDF curve, catchment or release.</li>
+<li><strong>Where the volume comes from.</strong> For the critical storm, 12,936 m³ flows in and 5,661 m³ leaves under the triangular release; the difference, 7,275 m³, is stored.</li>
+</ul>
+<p><strong>A real outlet needs less storage.</strong> The same storms routed through the orifice:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Modified rational method (91.6 min)</th>
+<th>Orifice, 60-min storm</th>
+<th>Orifice, 91.6-min storm</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Peak outflow</td>
+<td>1.673 m³/s (59.08 cfs)</td>
+<td>1.671 m³/s (59.02 cfs)</td>
+<td>1.638 m³/s (57.84 cfs)</td>
+</tr>
+<tr>
+<td>Maximum storage</td>
+<td>7,275 m³ (5.90 ac-ft)</td>
+<td>5,974 m³ (4.84 ac-ft)</td>
+<td>5,738 m³ (4.65 ac-ft)</td>
+</tr>
+<tr>
+<td>Maximum depth</td>
+<td></td>
+<td>2.39 m</td>
+<td>2.30 m</td>
+</tr>
+<tr>
+<td>Time of maximum storage</td>
+<td>112.8 min</td>
+<td>69.6 min</td>
+<td>98.0 min</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Earlier release.</strong> The orifice outflow grows with the square root of the depth, so it rises quickly: 20 minutes into the 91.6-minute storm the orifice passes 0.66 m³/s, while the triangular release is at 0.37 m³/s. More of the inflow passes through during the storm, and the pond that limits the peak to Q_A needs 18% less storage (5,974 against 7,275 m³).</li>
+<li><strong>A shorter critical storm.</strong> For the routed pond the critical storm is about an hour long, shorter than the method's 91.6 min. The 91.6-minute storm gives a lower peak (1.638 m³/s) and less storage. This is why the modified rational method is used for preliminary sizing, with the final outlet checked by routing.</li>
+<li><strong>Peak storage and peak outflow coincide in the routed ponds</strong> (both at about 69.6 min for the 60-minute storm), when the falling inflow crosses the outflow. In the modified rational method ponds the release peaks at t_D, but the storage keeps rising until t_D + t_c.</li>
+</ul>
+<h2>Assumptions and limitations</h2>
+<ul>
+<li>The rational method assumptions apply: uniform rainfall intensity in space and time for the whole duration, a runoff coefficient that does not change during the storm, and a small catchment.</li>
+<li>The trapezoidal inflow and triangular release are the textbook idealizations of the method. Variants of the method use other shapes (for example a release that reaches Q_A earlier), which give different volumes.</li>
+<li>The method is meaningful only while Q_p ≥ Q_A. Beyond about 153 min the peak inflow falls below Q_A, the release would exceed the inflow, and the formula no longer gives the maximum storage. The longest storm modelled, 150 min, is just inside this limit.</li>
+<li>The <code>User_flow</code> links impose the release whatever the water level. The pond geometry of the five modified rational method ponds therefore affects only the reported depth.</li>
+<li>The orifice is treated as a point outlet at the pond floor, with the driving head measured from the floor and free discharge. A real outlet of 0.72 m diameter would act partly as a weir at low depths, and its head would be measured to its centroid; the routed result is illustrative of the difference in storage, not a final outlet design.</li>
+<li>There is no rainfall on the pond surface, evaporation or infiltration, and the ponds start empty.</li>
+</ul>
+<h2>Reference</h2>
+<p>Mays, L. W. (2010). <em>Water Resources Engineering</em>, 2nd ed. John Wiley &amp; Sons, Hoboken, NJ. Section 15.4.3, Example 15.4.3.</p></section>
+<section id="diagram"><h2>Model diagram</h2>
+<div class="diagram"><svg xmlns="http://www.w3.org/2000/svg" viewBox="40 40 1520 1166" class="ohq-diagram" style="max-width:760px" role="img" aria-label="Model diagram">
+<defs><marker id="arr" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="d-arrow"/></marker></defs>
+<g class="d-link" data-name="Release_30min"><title>Release_30min (User_flow)</title><path d="M300.0 266.7 L500.0 400.0 L700.0 533.3" marker-mid="url(#arr)"/></g>
+<g class="d-link" data-name="Release_60min"><title>Release_60min (User_flow)</title><path d="M575.0 300.0 L650.0 400.0 L725.0 500.0" marker-mid="url(#arr)"/></g>
+<g class="d-link" data-name="Release_92min"><title>Release_92min (User_flow)</title><path d="M800.0 300.0 L800.0 400.0 L800.0 500.0" marker-mid="url(#arr)"/></g>
+<g class="d-link" data-name="Release_120min"><title>Release_120min (User_flow)</title><path d="M1025.0 300.0 L950.0 400.0 L875.0 500.0" marker-mid="url(#arr)"/></g>
+<g class="d-link" data-name="Release_150min"><title>Release_150min (User_flow)</title><path d="M1300.0 266.7 L1100.0 400.0 L900.0 533.3" marker-mid="url(#arr)"/></g>
+<g class="d-link" data-name="Orifice_60min"><title>Orifice_60min (orifice)</title><path d="M575.0 900.0 L650.0 800.0 L725.0 700.0" marker-mid="url(#arr)"/></g>
+<g class="d-link" data-name="Orifice_92min"><title>Orifice_92min (orifice)</title><path d="M1025.0 900.0 L950.0 800.0 L875.0 700.0" marker-mid="url(#arr)"/></g>
+<g class="d-node" data-name="Pond_30min"><title>Pond_30min (Pond)</title><rect x="100" y="100" width="200" height="200" rx="16"/>
+<image href="icons/stormwaterpond.png" x="122" y="122" width="156" height="156"/>
+<text x="200" y="334" font-size="26" text-anchor="middle">Pond_30min</text></g>
+<g class="d-node" data-name="Pond_60min"><title>Pond_60min (Pond)</title><rect x="400" y="100" width="200" height="200" rx="16"/>
+<image href="icons/stormwaterpond.png" x="422" y="122" width="156" height="156"/>
+<text x="500" y="334" font-size="26" text-anchor="middle">Pond_60min</text></g>
+<g class="d-node" data-name="Pond_92min"><title>Pond_92min (Pond)</title><rect x="700" y="100" width="200" height="200" rx="16"/>
+<image href="icons/stormwaterpond.png" x="722" y="122" width="156" height="156"/>
+<text x="800" y="334" font-size="26" text-anchor="middle">Pond_92min</text></g>
+<g class="d-node" data-name="Pond_120min"><title>Pond_120min (Pond)</title><rect x="1000" y="100" width="200" height="200" rx="16"/>
+<image href="icons/stormwaterpond.png" x="1022" y="122" width="156" height="156"/>
+<text x="1100" y="334" font-size="26" text-anchor="middle">Pond_120min</text></g>
+<g class="d-node" data-name="Pond_150min"><title>Pond_150min (Pond)</title><rect x="1300" y="100" width="200" height="200" rx="16"/>
+<image href="icons/stormwaterpond.png" x="1322" y="122" width="156" height="156"/>
+<text x="1400" y="334" font-size="26" text-anchor="middle">Pond_150min</text></g>
+<g class="d-node" data-name="Routed_60min"><title>Routed_60min (Pond)</title><rect x="400" y="900" width="200" height="200" rx="16"/>
+<image href="icons/stormwaterpond.png" x="422" y="922" width="156" height="156"/>
+<text x="500" y="1134" font-size="26" text-anchor="middle">Routed_60min</text></g>
+<g class="d-node" data-name="Routed_92min"><title>Routed_92min (Pond)</title><rect x="1000" y="900" width="200" height="200" rx="16"/>
+<image href="icons/stormwaterpond.png" x="1022" y="922" width="156" height="156"/>
+<text x="1100" y="1134" font-size="26" text-anchor="middle">Routed_92min</text></g>
+<g class="d-node" data-name="Outfall"><title>Outfall (fixed_head)</title><rect x="700" y="500" width="200" height="200" rx="16"/>
+<image href="icons/fixedhead.png" x="722" y="522" width="156" height="156"/>
+<text x="800" y="734" font-size="26" text-anchor="middle">Outfall</text></g>
+</svg></div>
+<p class="muted">Hover a block or link to see its name and type. Arrows show the positive flow direction.</p></section>
+<section id="components"><h2>Components</h2>
+<p class="muted">Click a component to see every property set in the model file, with units and meaning.</p>
+<h3>Blocks <small>8</small></h3><p class='kind-blurb'>Storage compartments: each holds water (and dissolved or particulate mass) and has a state that evolves in time.</p><div class='comp-list'>
+<details class='comp' id='c-Pond-30min'><summary><span class='cname'>Pond_30min</span><span class='ctype'>Pond · Pond_Plugin</span><span class='crole'><p>Detention pond for a 30-minute storm. Its inflow is the trapezoidal hydrograph <code>inflow_30min.csv</code> with a peak of 4.473 m³/s (157.97 cfs). The stage-storage relation (S = 2,500·d, a 2,500 m² vertical-walled basin) only sets the reported depth: the release is imposed, so it does not affect the stored volume.</p></span></summary><div class='cbody'><p class=type-help><b>Pond:</b> Stormwater pond</p><table class='props'><thead><tr><th>Property</th><th>Value</th><th>Unit</th><th>Meaning</th></tr></thead><tbody><tr><td>Initial Storage</td><td class='v'>0</td><td>m<sup>3</sup></td><td>Initial volume of water stored in the pond at the beginning of the simulation.</td></tr><tr><td>The coefficient (α) in the rating curve S = α d^β</td><td class='v'>2500</td><td></td><td>The coefficient (α) in the pond volume-depth relationship: Storage = alpha * depth^beta.</td></tr><tr><td>Alpha multiplier - This number is multiplied by alpha parameter (for calibration of multiple ponds)</td><td class='v'>1</td><td></td><td>The coefficient (α) in the pond volume-depth relationship: Storage = alpha * depth^beta.</td></tr><tr><td>The exponent (β) in the rating curve S = α d^β</td><td class='v'>1</td><td></td><td>The exponent (β) in the pond volume-depth relationship: Storage = alpha * depth^beta.</td></tr><tr><td>Bottom elevation of pond</td><td class='v'>0</td><td>m</td><td></td></tr><tr><td>Inflow rate time series</td><td class='v'>inflow_30min.csv</td><td>m^3/day</td><td>The time series containing the inflow rate into the pond</td></tr></tbody></table></div></details>
+<details class='comp' id='c-Pond-60min'><summary><span class='cname'>Pond_60min</span><span class='ctype'>Pond · Pond_Plugin</span><span class='crole'><p>Detention pond for a 60-minute storm, peak inflow 3.062 m³/s (108.14 cfs). Same geometry as Pond_30min.</p></span></summary><div class='cbody'><p class=type-help><b>Pond:</b> Stormwater pond</p><table class='props'><thead><tr><th>Property</th><th>Value</th><th>Unit</th><th>Meaning</th></tr></thead><tbody><tr><td>Initial Storage</td><td class='v'>0</td><td>m<sup>3</sup></td><td>Initial volume of water stored in the pond at the beginning of the simulation.</td></tr><tr><td>The coefficient (α) in the rating curve S = α d^β</td><td class='v'>2500</td><td></td><td>The coefficient (α) in the pond volume-depth relationship: Storage = alpha * depth^beta.</td></tr><tr><td>Alpha multiplier - This number is multiplied by alpha parameter (for calibration of multiple ponds)</td><td class='v'>1</td><td></td><td>The coefficient (α) in the pond volume-depth relationship: Storage = alpha * depth^beta.</td></tr><tr><td>The exponent (β) in the rating curve S = α d^β</td><td class='v'>1</td><td></td><td>The exponent (β) in the pond volume-depth relationship: Storage = alpha * depth^beta.</td></tr><tr><td>Bottom elevation of pond</td><td class='v'>0</td><td>m</td><td></td></tr><tr><td>Inflow rate time series</td><td class='v'>inflow_60min.csv</td><td>m^3/day</td><td>The time series containing the inflow rate into the pond</td></tr></tbody></table></div></details>
+<details class='comp' id='c-Pond-92min'><summary><span class='cname'>Pond_92min</span><span class='ctype'>Pond · Pond_Plugin</span><span class='crole'><p>Detention pond for the critical 91.6-minute storm, peak inflow 2.354 m³/s (83.12 cfs). Its maximum storage is the design volume of the modified rational method.</p></span></summary><div class='cbody'><p class=type-help><b>Pond:</b> Stormwater pond</p><table class='props'><thead><tr><th>Property</th><th>Value</th><th>Unit</th><th>Meaning</th></tr></thead><tbody><tr><td>Initial Storage</td><td class='v'>0</td><td>m<sup>3</sup></td><td>Initial volume of water stored in the pond at the beginning of the simulation.</td></tr><tr><td>The coefficient (α) in the rating curve S = α d^β</td><td class='v'>2500</td><td></td><td>The coefficient (α) in the pond volume-depth relationship: Storage = alpha * depth^beta.</td></tr><tr><td>Alpha multiplier - This number is multiplied by alpha parameter (for calibration of multiple ponds)</td><td class='v'>1</td><td></td><td>The coefficient (α) in the pond volume-depth relationship: Storage = alpha * depth^beta.</td></tr><tr><td>The exponent (β) in the rating curve S = α d^β</td><td class='v'>1</td><td></td><td>The exponent (β) in the pond volume-depth relationship: Storage = alpha * depth^beta.</td></tr><tr><td>Bottom elevation of pond</td><td class='v'>0</td><td>m</td><td></td></tr><tr><td>Inflow rate time series</td><td class='v'>inflow_92min.csv</td><td>m^3/day</td><td>The time series containing the inflow rate into the pond</td></tr></tbody></table></div></details>
+<details class='comp' id='c-Pond-120min'><summary><span class='cname'>Pond_120min</span><span class='ctype'>Pond · Pond_Plugin</span><span class='crole'><p>Detention pond for a 120-minute storm, peak inflow 1.971 m³/s (69.61 cfs). Same geometry as Pond_30min.</p></span></summary><div class='cbody'><p class=type-help><b>Pond:</b> Stormwater pond</p><table class='props'><thead><tr><th>Property</th><th>Value</th><th>Unit</th><th>Meaning</th></tr></thead><tbody><tr><td>Initial Storage</td><td class='v'>0</td><td>m<sup>3</sup></td><td>Initial volume of water stored in the pond at the beginning of the simulation.</td></tr><tr><td>The coefficient (α) in the rating curve S = α d^β</td><td class='v'>2500</td><td></td><td>The coefficient (α) in the pond volume-depth relationship: Storage = alpha * depth^beta.</td></tr><tr><td>Alpha multiplier - This number is multiplied by alpha parameter (for calibration of multiple ponds)</td><td class='v'>1</td><td></td><td>The coefficient (α) in the pond volume-depth relationship: Storage = alpha * depth^beta.</td></tr><tr><td>The exponent (β) in the rating curve S = α d^β</td><td class='v'>1</td><td></td><td>The exponent (β) in the pond volume-depth relationship: Storage = alpha * depth^beta.</td></tr><tr><td>Bottom elevation of pond</td><td class='v'>0</td><td>m</td><td></td></tr><tr><td>Inflow rate time series</td><td class='v'>inflow_120min.csv</td><td>m^3/day</td><td>The time series containing the inflow rate into the pond</td></tr></tbody></table></div></details>
+<details class='comp' id='c-Pond-150min'><summary><span class='cname'>Pond_150min</span><span class='ctype'>Pond · Pond_Plugin</span><span class='crole'><p>Detention pond for a 150-minute storm, peak inflow 1.695 m³/s (59.85 cfs), just above the allowable release. Same geometry as Pond_30min.</p></span></summary><div class='cbody'><p class=type-help><b>Pond:</b> Stormwater pond</p><table class='props'><thead><tr><th>Property</th><th>Value</th><th>Unit</th><th>Meaning</th></tr></thead><tbody><tr><td>Initial Storage</td><td class='v'>0</td><td>m<sup>3</sup></td><td>Initial volume of water stored in the pond at the beginning of the simulation.</td></tr><tr><td>The coefficient (α) in the rating curve S = α d^β</td><td class='v'>2500</td><td></td><td>The coefficient (α) in the pond volume-depth relationship: Storage = alpha * depth^beta.</td></tr><tr><td>Alpha multiplier - This number is multiplied by alpha parameter (for calibration of multiple ponds)</td><td class='v'>1</td><td></td><td>The coefficient (α) in the pond volume-depth relationship: Storage = alpha * depth^beta.</td></tr><tr><td>The exponent (β) in the rating curve S = α d^β</td><td class='v'>1</td><td></td><td>The exponent (β) in the pond volume-depth relationship: Storage = alpha * depth^beta.</td></tr><tr><td>Bottom elevation of pond</td><td class='v'>0</td><td>m</td><td></td></tr><tr><td>Inflow rate time series</td><td class='v'>inflow_150min.csv</td><td>m^3/day</td><td>The time series containing the inflow rate into the pond</td></tr></tbody></table></div></details>
+<details class='comp' id='c-Routed-60min'><summary><span class='cname'>Routed_60min</span><span class='ctype'>Pond · Pond_Plugin</span><span class='crole'><p>A pond with an outlet structure: a 2,500 m² vertical-walled basin (S = 2,500·d) with its floor at 0 m, receiving the 60-minute inflow hydrograph and draining through Orifice_60min. Close to the critical storm for this outlet.</p></span></summary><div class='cbody'><p class=type-help><b>Pond:</b> Stormwater pond</p><table class='props'><thead><tr><th>Property</th><th>Value</th><th>Unit</th><th>Meaning</th></tr></thead><tbody><tr><td>Initial Storage</td><td class='v'>0</td><td>m<sup>3</sup></td><td>Initial volume of water stored in the pond at the beginning of the simulation.</td></tr><tr><td>The coefficient (α) in the rating curve S = α d^β</td><td class='v'>2500</td><td></td><td>The coefficient (α) in the pond volume-depth relationship: Storage = alpha * depth^beta.</td></tr><tr><td>Alpha multiplier - This number is multiplied by alpha parameter (for calibration of multiple ponds)</td><td class='v'>1</td><td></td><td>The coefficient (α) in the pond volume-depth relationship: Storage = alpha * depth^beta.</td></tr><tr><td>The exponent (β) in the rating curve S = α d^β</td><td class='v'>1</td><td></td><td>The exponent (β) in the pond volume-depth relationship: Storage = alpha * depth^beta.</td></tr><tr><td>Bottom elevation of pond</td><td class='v'>0</td><td>m</td><td></td></tr><tr><td>Inflow rate time series</td><td class='v'>inflow_60min.csv</td><td>m^3/day</td><td>The time series containing the inflow rate into the pond</td></tr></tbody></table></div></details>
+<details class='comp' id='c-Routed-92min'><summary><span class='cname'>Routed_92min</span><span class='ctype'>Pond · Pond_Plugin</span><span class='crole'><p>The same pond and orifice, receiving the 91.6-minute inflow hydrograph that is critical for the modified rational method.</p></span></summary><div class='cbody'><p class=type-help><b>Pond:</b> Stormwater pond</p><table class='props'><thead><tr><th>Property</th><th>Value</th><th>Unit</th><th>Meaning</th></tr></thead><tbody><tr><td>Initial Storage</td><td class='v'>0</td><td>m<sup>3</sup></td><td>Initial volume of water stored in the pond at the beginning of the simulation.</td></tr><tr><td>The coefficient (α) in the rating curve S = α d^β</td><td class='v'>2500</td><td></td><td>The coefficient (α) in the pond volume-depth relationship: Storage = alpha * depth^beta.</td></tr><tr><td>Alpha multiplier - This number is multiplied by alpha parameter (for calibration of multiple ponds)</td><td class='v'>1</td><td></td><td>The coefficient (α) in the pond volume-depth relationship: Storage = alpha * depth^beta.</td></tr><tr><td>The exponent (β) in the rating curve S = α d^β</td><td class='v'>1</td><td></td><td>The exponent (β) in the pond volume-depth relationship: Storage = alpha * depth^beta.</td></tr><tr><td>Bottom elevation of pond</td><td class='v'>0</td><td>m</td><td></td></tr><tr><td>Inflow rate time series</td><td class='v'>inflow_92min.csv</td><td>m^3/day</td><td>The time series containing the inflow rate into the pond</td></tr></tbody></table></div></details>
+<details class='comp' id='c-Outfall'><summary><span class='cname'>Outfall</span><span class='ctype'>fixed_head</span><span class='crole'><p>Receiving channel: a fixed-head boundary at 0 m, the elevation of the pond floors. All seven ponds discharge to it.</p></span></summary><div class='cbody'><p class=type-help><b>fixed_head:</b> Fixed-head boundary</p><table class='props'><thead><tr><th>Property</th><th>Value</th><th>Unit</th><th>Meaning</th></tr></thead><tbody><tr><td>Head</td><td class='v'>0</td><td>m</td><td></td></tr><tr><td>Initial Storage</td><td class='v'>100000</td><td>m<sup>3</sup></td><td></td></tr><tr><td>area</td><td class='v'>1</td><td>m<sup>2</sup></td><td></td></tr></tbody></table></div></details>
+</div>
+<h3>Links <small>7</small></h3><p class='kind-blurb'>Connections that move water (and the mass it carries) between blocks.</p><div class='comp-list'>
+<details class='comp' id='c-Release-30min'><summary><span class='cname'>Release_30min</span><span class='ctype'>User_flow</span><span class='crole'><p>User flow link that imposes the modified rational method release on Pond_30min: a triangle that rises linearly from zero to the allowable release Q_A = 1.673 m³/s (59.08 cfs) at the end of the storm (30 min) and falls back to zero at t_D + t_c = 51.2 min. Read from <code>release_30min.csv</code>.</p></span></summary><div class='cbody'><p class=type-help><b>User_flow:</b> Flow link to water user</p><table class='props'><thead><tr><th>Property</th><th>Value</th><th>Unit</th><th>Meaning</th></tr></thead><tbody><tr><td>Flow rate time series</td><td class='v'>release_30min.csv</td><td>m^3/day</td><td></td></tr></tbody></table></div></details>
+<details class='comp' id='c-Release-60min'><summary><span class='cname'>Release_60min</span><span class='ctype'>User_flow</span><span class='crole'><p>Imposed triangular release for Pond_60min: peak Q_A at 60 min, zero at 81.2 min.</p></span></summary><div class='cbody'><p class=type-help><b>User_flow:</b> Flow link to water user</p><table class='props'><thead><tr><th>Property</th><th>Value</th><th>Unit</th><th>Meaning</th></tr></thead><tbody><tr><td>Flow rate time series</td><td class='v'>release_60min.csv</td><td>m^3/day</td><td></td></tr></tbody></table></div></details>
+<details class='comp' id='c-Release-92min'><summary><span class='cname'>Release_92min</span><span class='ctype'>User_flow</span><span class='crole'><p>Imposed triangular release for Pond_92min: peak Q_A at 91.6 min, zero at 112.8 min.</p></span></summary><div class='cbody'><p class=type-help><b>User_flow:</b> Flow link to water user</p><table class='props'><thead><tr><th>Property</th><th>Value</th><th>Unit</th><th>Meaning</th></tr></thead><tbody><tr><td>Flow rate time series</td><td class='v'>release_92min.csv</td><td>m^3/day</td><td></td></tr></tbody></table></div></details>
+<details class='comp' id='c-Release-120min'><summary><span class='cname'>Release_120min</span><span class='ctype'>User_flow</span><span class='crole'><p>Imposed triangular release for Pond_120min: peak Q_A at 120 min, zero at 141.2 min.</p></span></summary><div class='cbody'><p class=type-help><b>User_flow:</b> Flow link to water user</p><table class='props'><thead><tr><th>Property</th><th>Value</th><th>Unit</th><th>Meaning</th></tr></thead><tbody><tr><td>Flow rate time series</td><td class='v'>release_120min.csv</td><td>m^3/day</td><td></td></tr></tbody></table></div></details>
+<details class='comp' id='c-Release-150min'><summary><span class='cname'>Release_150min</span><span class='ctype'>User_flow</span><span class='crole'><p>Imposed triangular release for Pond_150min: peak Q_A at 150 min, zero at 171.2 min.</p></span></summary><div class='cbody'><p class=type-help><b>User_flow:</b> Flow link to water user</p><table class='props'><thead><tr><th>Property</th><th>Value</th><th>Unit</th><th>Meaning</th></tr></thead><tbody><tr><td>Flow rate time series</td><td class='v'>release_150min.csv</td><td>m^3/day</td><td></td></tr></tbody></table></div></details>
+<details class='comp' id='c-Orifice-60min'><summary><span class='cname'>Orifice_60min</span><span class='ctype'>orifice · Pond_Plugin</span><span class='crole'><p>Outlet of Routed_60min: an orifice of area 0.407 m² (4.38 ft², 0.720 m diameter) with discharge coefficient 0.6. Its size makes the largest routed peak outflow over all storm durations equal to Q_A.</p></span></summary><div class='cbody'><p class=type-help><b>orifice:</b> Orifice</p><table class='props'><thead><tr><th>Property</th><th>Value</th><th>Unit</th><th>Meaning</th></tr></thead><tbody><tr><td>orifice_area</td><td class='v'>0.407</td><td>m<sup>2</sup></td><td></td></tr><tr><td>Head-loss coefficient</td><td class='v'>0.6</td><td></td><td></td></tr></tbody></table></div></details>
+<details class='comp' id='c-Orifice-92min'><summary><span class='cname'>Orifice_92min</span><span class='ctype'>orifice · Pond_Plugin</span><span class='crole'><p>Outlet of Routed_92min: the same 0.407 m² orifice.</p></span></summary><div class='cbody'><p class=type-help><b>orifice:</b> Orifice</p><table class='props'><thead><tr><th>Property</th><th>Value</th><th>Unit</th><th>Meaning</th></tr></thead><tbody><tr><td>orifice_area</td><td class='v'>0.407</td><td>m<sup>2</sup></td><td></td></tr><tr><td>Head-loss coefficient</td><td class='v'>0.6</td><td></td><td></td></tr></tbody></table></div></details>
+</div></section>
+<section id="inputs"><h2>Input files</h2><table class="props files"><tbody><tr><td><code>inflow_30min.csv</code></td><td><p>Inflow to the 30-minute pond: time (day), flow (m³/day). Trapezoid: zero at t = 0, rising linearly to Q_p = 386,478 m³/day (4.473 m³/s) at t_c = 21.2 min, constant to t_D = 30 min, falling linearly to zero at t_D + t_c = 51.2 min, zero to the end of the run (6 h).</p></td></tr><tr><td><code>inflow_60min.csv</code></td><td><p>Same shape for t_D = 60 min: Q_p = 264,562 m³/day (3.062 m³/s). Also drives Routed_60min.</p></td></tr><tr><td><code>inflow_92min.csv</code></td><td><p>Same shape for t_D = 91.6 min: Q_p = 203,365 m³/day (2.354 m³/s). Also drives Routed_92min.</p></td></tr><tr><td><code>inflow_120min.csv</code></td><td><p>Same shape for t_D = 120 min: Q_p = 170,302 m³/day (1.971 m³/s).</p></td></tr><tr><td><code>inflow_150min.csv</code></td><td><p>Same shape for t_D = 150 min: Q_p = 146,421 m³/day (1.695 m³/s).</p></td></tr><tr><td><code>release_30min.csv</code></td><td><p>Imposed release for the 30-minute pond: time (day), flow (m³/day). Zero at t = 0, rising linearly to Q_A = 144,544 m³/day (1.673 m³/s) at t_D = 30 min, falling linearly to zero at 51.2 min.</p></td></tr><tr><td><code>release_60min.csv</code></td><td><p>Same triangle with its peak at 60 min and its end at 81.2 min.</p></td></tr><tr><td><code>release_92min.csv</code></td><td><p>Same triangle with its peak at 91.6 min and its end at 112.8 min.</p></td></tr><tr><td><code>release_120min.csv</code></td><td><p>Same triangle with its peak at 120 min and its end at 141.2 min.</p></td></tr><tr><td><code>release_150min.csv</code></td><td><p>Same triangle with its peak at 150 min and its end at 171.2 min.</p></td></tr></tbody></table></section>
+<section id="settings"><h2>Simulation settings</h2><table class="props narrow"><tbody><tr><td>Start time</td><td class='v'>0</td></tr><tr><td>End time</td><td class='v'>0.25</td></tr><tr><td>Initial time step</td><td class='v'>0.00002</td></tr><tr><td>Write interval (steps)</td><td class='v'>1</td></tr></tbody></table></section>
+<section id="results"><h2>Results</h2><p class="muted">Produced by running the downloaded model unchanged.</p><figure><img src='plot_1.png' alt='Inflow hydrographs for the five storm durations' loading='lazy'><figcaption><b>Inflow hydrographs for the five storm durations</b> Each storm gives a trapezoid that rises over t_c = 21.2 min (0.0147 day), holds C·i·A until t_D and recedes over t_c. Longer storms have lower intensity, so their peak is lower but their volume larger.</figcaption></figure><figure><img src='plot_2.png' alt='Stored volume under the modified rational method' loading='lazy'><figcaption><b>Stored volume under the modified rational method</b> Every pond fills until the end of its release, t_D + t_c. The 91.6-minute storm leaves the most water in storage; shorter and longer storms need less.</figcaption></figure><figure><img src='plot_3.png' alt='Critical storm, inflow and imposed release' loading='lazy'><figcaption><b>Critical storm, inflow and imposed release</b> The area between the inflow and the triangular release is the design volume. The orifice releases water much earlier in the storm, so less of the inflow is held back.</figcaption></figure><figure><img src='plot_4.png' alt='Storage with a real outlet' loading='lazy'><figcaption><b>Storage with a real outlet</b> Routed through the 0.407 m² orifice, the critical storm is shorter (about an hour) and the peak storage is 5,974 m³, 18% below the modified rational method volume. After the storm the orifice empties the routed ponds.</figcaption></figure><figure><img src='plot_5.png' alt='Outflow through the orifice' loading='lazy'><figcaption><b>Outflow through the orifice</b> The routed outflow peaks where it crosses the falling inflow: 1.671 m³/s (59.02 cfs) for the 60-minute storm and 1.638 m³/s (57.84 cfs) for the 91.6-minute storm, both within Q_A.</figcaption></figure></section>
+</article></main>
+<footer class="foot"><div class="wrap">OpenHydroQual is open source. This example is free to use and adapt.
+<a href="https://github.com/ArashMassoudieh/OpenHydroQual-Examples/tree/main/examples/modified-rational-detention">View source on GitHub</a>.</div></footer>
+</body></html>
