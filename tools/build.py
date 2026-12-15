@@ -123,6 +123,7 @@ def make_plots(meta, series, out_dir, ex_dir):
     made = []
     for i, p in enumerate(meta.get("plots", []) or []):
         fig, ax = plt.subplots(figsize=(7.2, 3.4), dpi=150)
+        axr = None          # created on demand by the first series with axis: right
         found = 0
         for k, s in enumerate(p.get("series", [])):
             if isinstance(s, str):
@@ -155,12 +156,22 @@ def make_plots(meta, series, out_dir, ex_dir):
                 v = [x * s["scale"] for x in v]
             style = s.get("style", "line")
             lw = s.get("linewidth", p.get("linewidth"))   # optional, per series or per plot
+            tgt = ax
+            if s.get("axis") == "right":   # own scale, e.g. rainfall over a depth series
+                if axr is None:
+                    axr = ax.twinx()
+                    axr.spines["top"].set_visible(False)
+                    axr.grid(False)
+                tgt = axr
             if style == "points":
-                ax.plot(t, v, "o", ms=3.5, color=color, label=label, alpha=.85)
+                tgt.plot(t, v, "o", ms=3.5, color=color, label=label, alpha=.85)
             elif style == "dashed":
-                ax.plot(t, v, "--", color=color, lw=lw or 1.6, label=label)
+                tgt.plot(t, v, "--", color=color, lw=lw or 1.6, label=label)
+            elif style == "fill":   # hyetograph and other filled inputs
+                tgt.fill_between(t, 0, v, color=color, alpha=s.get("alpha", .35),
+                                 lw=0, label=label)
             else:
-                ax.plot(t, v, color=color, lw=lw or 1.8, label=label)
+                tgt.plot(t, v, color=color, lw=lw or 1.8, label=label)
             found += 1
         if not found:
             plt.close(fig)
@@ -178,11 +189,21 @@ def make_plots(meta, series, out_dir, ex_dir):
             ax.set_xlim(*p["xlim"])
         if p.get("ylim"):
             ax.set_ylim(*p["ylim"])
+        if axr is not None:
+            axr.set_ylabel(p.get("y2label", ""))
+            if p.get("y2lim"):
+                axr.set_ylim(*p["y2lim"])
+            if p.get("y2invert"):   # rain falling from the top, the usual hyetograph
+                axr.invert_yaxis()
         ax.grid(True, color="#e3e8ef", lw=0.8)
         for sp in ("top", "right"):
             ax.spines[sp].set_visible(False)
         if found > 1:
-            ax.legend(frameon=False, fontsize=9)
+            h, l = ax.get_legend_handles_labels()
+            if axr is not None:
+                h2, l2 = axr.get_legend_handles_labels()
+                h, l = h + h2, l + l2
+            ax.legend(h, l, frameon=False, fontsize=9)
         fig.tight_layout()
         fn = f"plot_{i + 1}.png"
         fig.savefig(os.path.join(out_dir, fn))
@@ -192,12 +213,19 @@ def make_plots(meta, series, out_dir, ex_dir):
 
 
 def run_model(model_path, files, console, resources):
+    # A long example can be solved once by hand and its output dropped next to the
+    # model as prerun_output.txt; the build then plots from it instead of re-solving.
+    pre = os.path.join(os.path.dirname(os.path.abspath(model_path)), "prerun_output.txt")
+    if os.path.exists(pre):
+        print(f"    using prerun_output.txt ({os.path.getsize(pre) // 1024} KB), not re-solving")
+        return read_output(pre), 0
     tmp = tempfile.mkdtemp(prefix="ohqbuild_")
     for f in [model_path] + files:
         shutil.copy(f, tmp)
     m = os.path.join(tmp, os.path.basename(model_path))
     r = subprocess.run([console, m, "-q", "-o", "build_output.txt", "-r", resources],
-                       capture_output=True, text=True, timeout=1800)
+                       capture_output=True, text=True,
+                       timeout=int(os.environ.get("OHQ_SOLVER_TIMEOUT", "1800")))
     out = os.path.join(tmp, "build_output.txt")
     if r.returncode != 0 or not os.path.exists(out):
         print(f"    ! console failed (rc={r.returncode}):\n{(r.stdout + r.stderr)[-1500:]}", file=sys.stderr)

@@ -32,7 +32,7 @@ components:
   Well2soil horizontal link: "Radial flow from the drywell through its wall into the ring-1 cell of each of layers 1 to 10 (Injection_L01 to L10). Negative when the soil drains back into the well."
   Injection_bottom: "Flow through the bottom of the drywell into the cell beneath it (L11_R00)."
   soil_to_soil_link: "Vertical unsaturated flow between stacked cells (Vertical_Lii_Rjj)."
-  soil_to_soil_H_link: "Radial unsaturated flow between neighbouring rings (Radial_Lii_Rjj), over a cylindrical interface of area 2π·r·thickness."
+  soil_to_soil_H_link: "Radial unsaturated flow between neighboring rings (Radial_Lii_Rjj), over a cylindrical interface of area 2π·r·thickness."
   soil_to_fixedhead_link: "Drainage from the bottom layer (L13) of each column into the water table (Recharge_R00 to R10)."
 inputs:
   precipitation.csv: "Hourly precipitation. Three columns, no header: interval start (day), interval end (day), depth in the interval (m). Day 0 is 18 November 2018 00:00 local standard time."
@@ -45,7 +45,7 @@ plots:
     ylabel: Intensity (m/day)
     series:
       - {column: "Rain_Intensity", label: "Rain intensity"}
-    caption: "Three storms: 9 mm on 21 and 22 November (days 3 and 4), 30 mm on 29 November (day 11) and 61 mm on 5 to 7 December (days 17 to 19)."
+    caption: "Three storms in the first three weeks: 9 mm on days 3 to 4, 33 mm on days 10 to 12 and 60 mm on days 17 to 19. Rain then stops, so the remaining 41 days of the run are pure recession."
   - title: Pond inflow and outflows
     ylabel: Flow (m³/day)
     series:
@@ -53,17 +53,25 @@ plots:
       - {column: "Outfall_06_flow", label: "Sewer line 2 (outfall 06)"}
       - {column: "Overflow_weir_flow", label: "Spillway overflow"}
       - {column: "Drywell_inlet_flow", label: "Into the drywell"}
-    caption: "The first storm is fully captured and the second almost fully (150 m³ spills). In the third storm the pond is already full and most of the inflow leaves over the spillway; the drywell, also full, takes almost nothing."
+    caption: "The first two storms are captured completely — nothing reaches the spillway. Only the 60 mm third storm exceeds the system, and 4,287 m³ of the 11,680 m³ delivered leaves over the weir. The drywell takes up to 1,175 m³/day at the peak."
   - title: Pond water depth
     ylabel: Depth (m)
+    y2label: Rainfall (mm/h)
+    y2lim: [0, 7]
+    y2invert: true
     series:
       - {column: "Pond_depth", label: "Infiltration pond"}
-    caption: "The pond drains within a few days after the small first storm. After the second storm it stays near its 1.914 m crest, because the soil below it is saturated down to a low-permeability layer."
+      - {column: "Rain_Intensity", label: "Rainfall", axis: "right", scale: 41.6667, style: "fill", color: "#5b8db8"}
+    caption: "The pond fills three times and empties each time. It reaches its 1.914 m crest only in the third storm, and is empty again by day 22, under three days after the last rain."
   - title: Drywell water depth
     ylabel: Depth (m)
+    y2label: Rainfall (mm/h)
+    y2lim: [0, 7]
+    y2invert: true
     series:
       - {column: "Drywell_depth", label: "Drywell"}
-    caption: "The 42 m drywell fills in the first storm and drains to 14 m over the following week. From the second storm on it stays full, with its water level tied to the pond."
+      - {column: "Rain_Intensity", label: "Rainfall", axis: "right", scale: 41.6667, style: "fill", color: "#5b8db8"}
+    caption: "The 42 m shaft fills in every storm, surcharging to 44 m in the third as its level ties to the ponded water above. Recession is two-staged: half empty 2.8 days after the peak and below 10 m within 3.4 days, then a long tail through the tight shallow soils — 5 m at day 36, 1 m at day 56, 0.49 m at day 60."
   - title: Soil moisture next to the drywell
     ylabel: Moisture content (–)
     series:
@@ -72,7 +80,7 @@ plots:
       - {column: "L09_R01_theta", label: "Layer 9 (35.9 to 38.9 m), ring 1"}
       - {column: "L09_R05_theta", label: "Layer 9, ring 5 (r = 6 to 8 m)"}
       - {column: "L11_R00_theta", label: "Layer 11, under the well"}
-    caption: "Cells beside the drywell saturate within hours of the first injection. The wetting front in the permeable layer 9 spreads outward and reaches ring 5 days later."
+    caption: "Cells beside the drywell saturate within hours of the first injection. In the permeable layer 9 the wetting front travels fast: ring 5, 6 to 8 m out, follows ring 1 by about seven hours. The shallow cells drain back down after the rain; layer 5, between the aquitards, does not."
   - title: Surface pollutant load
     ylabel: Load (g/m²)
     series:
@@ -84,13 +92,13 @@ plots:
       - {column: "Outfall_01_Pollutant:masstransfer", label: "Sewer line 1 (outfall 01)"}
       - {column: "Outfall_06_Pollutant:masstransfer", label: "Sewer line 2 (outfall 06)"}
       - {column: "Overflow_weir_Pollutant:masstransfer", label: "Over the spillway"}
-    caption: "The first flush (day 4) delivers up to 150 kg/day per sewer line and none of it spills. The spillway carries 10.5 kg off site, 9.8 kg of it in the third storm."
+    caption: "The first flush arrives on day 4 and none of it spills. Over the whole run the spillway carries 2.7 kg of pollutant off site, all of it in the third storm."
   - title: Pollutant stored in the drywell and the pond
     ylabel: Mass (g)
     series:
       - {column: "Drywell_Pollutant:mass", label: "In the drywell"}
       - {column: "Pond_Pollutant:mass", label: "In the pond"}
-    caption: "The first flush fills the drywell with 12.8 kg of pollutant, which then moves into the surrounding soil (121 kg are in the soil by the end, not plotted)."
+    caption: "The first flush fills the drywell with 11.3 kg of pollutant, which then moves into the surrounding soil (120 kg are in the soil at day 60, not plotted). The well itself is left with 25 g."
 ---
 
 ## What this model represents
@@ -127,23 +135,23 @@ where A is the flowing area of the segment with the higher head, R the hydraulic
 
 **Drywell.** The well is a cylinder with storage π·D²/4 · depth. Each wall link is
 
-  Q = K_sat · [ (h_well − h_soil)₊ · A_wet / L − (h_soil − z_top)₊ · A_cell / L ] · d_well/(d_well + 0.01)
+  Q = K_sat · [ i₊ · A_wet · d_well/(d_well + 0.01) − min( (−i)₊ , ψ₊/L ) · A_cell ],  i = (h_well − h_soil)/L
 
-with L = 0.48 m (from the well wall to the centre of ring 1), A_wet = π·D times the wetted height of that layer, A_cell = π·D times the full layer thickness, and z_top the top of the layer. The first term is injection from the well; the second lets a layer whose pressure head is positive drain back into the well. The bottom link is Darcy flow through the 3.14 m² base into the cell below.
+with L = 0.48 m (from the well wall to the center of ring 1), A_wet = π·D times the wetted height of that layer, A_cell = π·D times the full layer thickness, and ψ the pressure head of the soil cell. The first term is injection from the well, damped to zero as the well runs dry. The second lets a layer whose pressure head is positive drain back into the well: it is active only when the gradient actually points inward, and is capped by the seepage-face rate ψ/L, so a well standing empty in saturated soil still fills. The bottom link is Darcy flow through the 3.14 m² base into the cell below.
 
 **Vadose zone.** Every soil cell is a van Genuchten block: moisture content θ = V/(A·Δz), effective saturation S_e, suction ψ = −(1/α)·(S_e^(−1/m) − 1)^(1/n) with m = 1 − 1/n, and head h = z_bottom + Δz + ψ. Above saturation the cell stores water elastically with specific storage S_s = 0.001 1/m. Vertical links use
 
   Q = A · K_sat · k_r(S_e) · (h_upper − h_lower) / L,  k_r = [1 − (1 − S_e^(1/m))^m]²
 
-with the larger S_e of the two cells, the smaller K_sat and L the distance between cell centres. Radial links use the same relation with the mean K_sat and the cylindrical interface 2π·r·Δz between rings. The rings have outer radii 1.96, 3.12, 4.51, 6.17, 8.17, 10.6, 13.4, 16.9, 21.0 and 26.0 m; the outer boundary at 26 m is closed. The bottom layer drains to the water table at −70.28 m. The layers (K_sat already multiplied by the calibrated factor of 40 applied to every cell):
+with the larger S_e of the two cells, the smaller K_sat and L the distance between cell centers. Radial links use the same relation with the mean K_sat and the cylindrical interface 2π·r·Δz between rings. The rings have outer radii 1.96, 3.12, 4.51, 6.17, 8.17, 10.6, 13.4, 16.9, 21.0 and 26.0 m; the outer boundary at 26 m is closed. The bottom layer drains to the water table at −70.28 m. The layers (K_sat already multiplied by the calibrated factor of 40 applied to every cell):
 
 | Layers | Depth (m) | K_sat (m/day) | α (1/m) | n | θ_s |
 |---|---|---|---|---|---|
 | 1 and 2 | 0 to 8.4 | 2.8 | 2.49 | 1.17 | 0.392 |
 | 3 to 5 | 8.4 to 26.7 | 0.011 | 4.3 | 1.52 | 0.366 |
 | 6 to 8 | 26.7 to 35.9 | 0.0035 | 0.159 | 1.21 | 0.285 |
-| 9 | 35.9 to 38.9 | 0.53 | 0.405 | 1.19 | 0.348 |
-| 10 to 13 | 38.9 to 70.3 | 0.011 | 4.3 | 1.52 | 0.366 |
+| 9 | 35.9 to 38.9 | 3.0 | 0.405 | 1.19 | 0.348 |
+| 10 to 13 | 38.9 to 70.3 | 0.5 | 4.3 | 1.52 | 0.366 |
 
 All cells start at θ = 0.2. The top layer loses water by Penman evapotranspiration, E = [Δ·E_r + γ·E_a]/(Δ + γ), with E_r the incoming solar radiation converted to an evaporation rate, E_a = B·e_s(T)·(RH − 1) the aerodynamic term and B a function of wind speed and roughness height (0.3 mm), scaled by θ/θ_s.
 
@@ -151,25 +159,27 @@ All cells start at θ = 0.2. The top layer loses water by Penman evapotranspirat
 
   r = k_washoff · L_s · d²
 
-with L_s the surface load and d the water depth on the surface. With k_washoff = 10⁶, the rate constant k_washoff·d² is 1 per day at 1 mm of water and 100 per day at 1 cm, so a storm that produces a few millimetres of sheet flow strips the surface within hours. The dissolved pollutant moves with the water by advection through every link (no decay, no sorption). Its build-up rate and initial load are illustrative.
+with L_s the surface load and d the water depth on the surface. With k_washoff = 10⁶, the rate constant k_washoff·d² is 1 per day at 1 mm of water and 100 per day at 1 cm, so a storm that produces a few millimeters of sheet flow strips the surface within hours. The dissolved pollutant moves with the water by advection through every link (no decay, no sorption). Its build-up rate and initial load are illustrative.
 
 **Time step.** `initial_time_step` is one hour, matching the forcing data, and `max_timestep_increase_factor = 1` keeps the steps at one hour or less.
 
 ## What to look for in the results
 
-- **Fast surface, slow subsurface.** The sewers deliver 11,680 m³ to the pond, 103 mm on the paved area, with hourly peaks near 4,900 m³/day per line. The vadose zone accepts water at a few hundred cubic metres per day at most.
-- **The drywell saturates its surroundings.** In the first storm (day 4) the empty drywell takes 940 m³/day and fills to 39 m within a day. The ring-1 cells beside it saturate in hours. Almost all of the drywell's outflow goes into layer 9, the only permeable stratum it reaches (510 m³ over the run, against 10 to 60 m³ for each of the tight layers). The well then drains slowly and is still 14 m deep a week later.
+- **Fast surface, slow subsurface.** The sewers deliver 11,680 m³ to the pond, 103 mm on the paved area, with hourly peaks near 4,900 m³/day per line. Even with a permeable receiving stratum the subsurface accepts water an order of magnitude more slowly than the sewers deliver it, so the pond and the shaft are both storage buffers rather than conduits.
+- **The drywell does most of its work through two layers.** In the first storm (day 4) the empty shaft takes 1,139 m³/day and fills to 36 m within a day; ring-1 cells beside it saturate in hours. Of the 3,497 m³ that enters the well over the run, layer 9 takes 2,374 m³ and layer 10 a further 1,481 m³ — the two permeable strata it reaches. Each of the six tight layers takes only a few m³, however hard the well pushes against them.
 - **Back-flow into the well.** Layers 1 and 2 are wetted from above by infiltration through the pond floor. Once their pressure head is positive they drain back into the drywell (about 570 m³ over the run, shown by the negative injection in those layers). The drywell is then partly a conduit that carries water from the shallow soil down to layer 9.
-- **The pond becomes perched.** Pond infiltration saturates layers 1 and 2, but layer 3 (K_sat = 0.011 m/day) lets water through at only about 20 m³/day across the 2,120 m² grid. From the 30 mm storm on day 11, the pond stays near its crest and the drywell stays full, so the 61 mm storm of days 17 to 19 mostly overflows: 6,420 m³ (55 % of the inflow over the whole run, almost all of it in that storm) leaves over the spillway. Floor infiltration takes 4,490 m³ (38 %) and the drywell only 300 m³ (3 %).
-- **First flush.** The first storm washes almost all of the initial 113 kg of surface pollutant off the catchments; the sewer outfalls carry up to 150 kg/day and the pond concentration exceeds 100 g/m³. This load arrives while the pond and drywell still have room: by day 5, 83 kg have entered the soil under the pond and around the drywell and 12.7 kg are in the drywell. Only 10.5 kg (8 % of the 138 kg supplied, including build-up) leaves over the spillway, mostly in the third storm, which washes off the 5 to 6 kg rebuilt since the first storm together with pollutant left in the pond. The pollutant mass balance closes to 0.03 %: at the end 121 kg are in the soil, 1.9 kg in the drywell, 1.2 kg in the pond and 3.1 kg still on or over the catchments, and 10.5 kg have left over the spillway.
-- **Nothing reaches the water table yet.** Only 3.7 m³ of water and practically no pollutant reach −70 m in 22 days; this drainage comes from the initial moisture of the deep layers. Travel times through the tight layers are years.
+- **Capture is storm-size limited, not drainage limited.** The first two storms are taken in full: nothing reaches the spillway. Only the 60 mm event of days 17 to 19 exceeds the system, and it accounts for every cubic meter of the 4,287 m³ (36.7 %) that spills. Floor infiltration takes 3,908 m³ (33.4 %) and the drywell 3,497 m³ (29.9 %). The pond empties by day 22 and the shaft follows it down, so the next storm would meet an empty system.
+- **First flush.** The first storm washes almost all of the initial 113 kg of surface pollutant off the catchments, and it arrives while the pond and the shaft still have room: 11.3 kg are in the drywell at the peak of day 4. Only 2.7 kg leave over the spillway across the whole run, all of it in the third storm. At day 60 the balance stands at 120.2 kg in the soil, 12.8 kg past the water table, 2.7 kg spilled, 46.4 kg still on or in transit over the catchments and sewers, and 25 g left in the well; against 113.2 kg initially on the surface plus build-up, that closes to about half a percent.
+- **Two-stage recession.** The shaft empties in two distinct regimes. While layer 9 can still take water the level drops fast — half the peak 2.8 days after it, below 10 m within 3.4 days. What follows is a slow tail governed by the shallow aquitards draining back through the bore: 5 m at day 36, 1 m at day 56, 0.49 m at day 60. The fast stage is the receiving stratum; the slow stage is the rest of the profile finding its way to it.
+- **Water and pollutant now reach the water table.** Over 60 days 1,885 m³ of water and 12.8 kg of pollutant arrive at −70.3 m. With a conservative, non-sorbing tracer and a permeable path below the shaft, a drywell that performs well hydraulically also delivers its load to groundwater faster. That trade-off is the point of running the pollutant alongside the flow.
 
 ## Assumptions and limitations
 
-- **Shortened period.** The author's original model ran three years (2018 to 2020); this version covers the first three storms of the 2018 to 2019 season so that it runs in minutes. Long-term questions (seasonal drainage of the drywell, arrival at the water table) need the longer run.
+- **Shortened period.** The author's original model ran three years (2018 to 2020); this version covers the first three storms of the 2018 to 2019 season plus the six-week recession that follows, 60 days in all. That is long enough to show the shaft empty but not to show a seasonal cycle or a second wet season arriving on a profile that never fully dried.
 - **Calibrated values.** Manning n = 0.2 for the catchments and 0.1 for the sewers, and the factor of 40 on all soil conductivities, are calibrated values carried over from the original model. A Manning n of 0.1 is much rougher than a concrete pipe (about 0.013); it compensates for storage and delays the model does not represent explicitly (inlets, laterals, manholes).
 - **Pond infiltration area.** Each pond-to-soil link uses the smaller of the pond surface and the ring area. Summed over the ten rings this exceeds the actual pond surface (at the crest, 2,120 m² against about 750 m²), so floor infiltration is overestimated while the pond is shallow.
-- **Closed outer boundary.** No water leaves the grid sideways beyond 26 m. Lateral spreading in layer 9 is therefore limited, which keeps the drywell full longer than in an unbounded formation.
+- **Receiving-stratum conductivity.** Layer 9 (K_sat = 3.0 m/day) and layers 10 to 13 (0.5 m/day) represent a permeable receiving unit connected to the water table, which is the setting a drywell is designed for and sited in. They are not a measured profile. With the tighter values used earlier the domain could shed only about 23 m³/day against 11,680 m³ of inflow, so the shaft filled and never recovered; anyone adapting this example to a real site should put their own stratigraphy in rather than inheriting these.
+- **Closed outer boundary.** No water leaves the grid sideways beyond 26 m. Lateral spreading in layers 9 and 10 is therefore limited, which drains the drywell more slowly than an unbounded formation would.
 - **Uniform initial moisture.** All cells start at θ = 0.2, which is not in equilibrium with the layering; the deep layers drain slowly during the run.
 - **Paved catchments.** All catchment area is impervious and connected; there is no pervious area or interception.
 - **Generic pollutant.** The pollutant is conservative and dissolved; no sorption to soil, decay or particle settling in the pond.
