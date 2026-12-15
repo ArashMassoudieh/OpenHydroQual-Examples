@@ -11,6 +11,7 @@ create link;type=Catchment_link,from=Catchment_A,to=Smart_Pond,name=Runoff_A
 create link;type=Catchment_link,from=Catchment_B,to=Passive_Pond,name=Runoff_B
 create link;type=Flow_control_device_(Gaussian_Kernel),from=Smart_Pond,to=Stream,name=Forecast_Valve,timeseries=rainfall.csv,kernel_delay_parameter=2[day],kernel_spread_parameter=1[day],S_min=0[m/day],S_max=0.005[m/day],Q_min=0[m~^3/day],Q_max=200[m~^3/day],flow_coefficient=1
 create link;type=wier,from=Smart_Pond,to=Stream,name=Smart_Spillway,crest_elevation=1.5[m],alpha=290000,beta=1.5
+create link;type=orifice,from=Passive_Pond,to=Stream,name=Passive_Orifice,orifice_area=0.00049[m~^2],head_loss_coefficient=0.6
 create link;type=wier,from=Passive_Pond,to=Stream,name=Passive_Spillway,crest_elevation=1.5[m],alpha=290000,beta=1.5
 setvalue; object=system, quantity=alloutputfile, value=output.txt
 setvalue; object=system, quantity=simulation_start_time, value=0

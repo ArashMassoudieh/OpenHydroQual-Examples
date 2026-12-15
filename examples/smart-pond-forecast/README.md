@@ -3,21 +3,22 @@ title: 'Smart Pond: Forecast-Based Release'
 track: storm
 level: 3
 status: ready
-summary: Two identical ponds receive runoff from identical 1 ha catchments through a wet summer. The smart pond opens a valve when rain is forecast for the next four days and holds its water otherwise; the passive pond can only spill. Pre-release cuts spillway overflow by almost 80 %.
+summary: Two identical ponds receive runoff from identical 1 ha catchments through a wet summer. The smart pond opens a valve when rain is forecast for the next four days and holds its water otherwise; the passive pond drains continuously through a fixed extended-detention orifice. Both spill about 1,000 m³, but the smart pond keeps six times as much water in storage.
 plugins: [precipitation_forcast, Pond_Plugin]
-features: [Rainfall forecast, Flow control device, Real-time control, Smart vs passive comparison, Observed hourly rainfall]
+features: [Rainfall forecast, Flow control device, Real-time control, Smart vs passive comparison, Fixed orifice baseline, Observed hourly rainfall]
 keywords: [real-time control, rtc, smart pond, smart stormwater, forecast, rainfall forecast, predictive control, pre-release, predictive release, active control, valve, flow control, gaussian kernel, overflow, spillway, detention pond, retention pond, rainwater harvesting, cmac, continuous monitoring and adaptive control]
 components:
   Rain: "Observed hourly rainfall, June to October 2010 (484 mm in 152 days). It falls on both catchments and directly on both pond surfaces."
   Catchment_A: "1 ha paved surface (parking lot or roof) draining to the smart pond: kinematic sheet flow with 100 m flow width, slope 0.01, Manning n = 0.015 and 1 mm of depression storage."
   Catchment_B: "Identical to Catchment_A, draining to the passive pond."
   Smart_Pond: "Pond with storage S = 133.3·d² (300 m³ and 400 m² at the 1.5 m spillway crest). It drains through the forecast-controlled valve and, when full, over its spillway. Starts at 150 m³."
-  Passive_Pond: "Identical pond with no valve: water leaves only over the spillway. This is the baseline."
+  Passive_Pond: "Identical pond with a conventional fixed outlet instead of a valve: a small orifice near the bottom plus the same spillway. This is the baseline a real passive pond would actually give you."
   Stream: "Fixed-head receiving water at −1 m, below both pond bottoms, so neither outlet is affected by tailwater."
   Runoff_A: "Catchment_link: sheet flow from Catchment_A to the smart pond."
   Runoff_B: "Catchment_link: sheet flow from Catchment_B to the passive pond."
   Forecast_Valve: "Flow_control_device_(Gaussian_Kernel): a controlled outlet whose release is set by a kernel-weighted rainfall forecast for the next 4 days (mean lead 2 days, spread 1 day). Closed when no rain is forecast, fully open (200 m³/day) when the forecast indicator reaches 5 mm/day."
   Smart_Spillway: "Emergency spillway of the smart pond: weir Q = 290,000·(h − 1.5)^1.5 m³/day, crest at 1.5 m."
+  Passive_Orifice: "Fixed extended-detention orifice, 0.00049 m² (25 mm diameter) with a head-loss coefficient of 0.6. Q = 86400·0.6·A·√(19.6·Δh): 178 m³/day at the spillway crest, falling as the pond empties. It drains a full pond in about 1.6 days, the usual extended-detention drawdown, and its maximum release is close to the valve's 200 m³/day cap, so the two ponds have comparable release capacity."
   Passive_Spillway: "Spillway of the passive pond, identical to Smart_Spillway."
 inputs:
   rainfall.csv: "Hourly rainfall, three columns, no header: interval start (day), interval end (day), rain depth in the interval (m). Day 0 is 1 June 2010 00:00. Observed data from a Baltimore/Washington airport gauge, regridded to complete hourly intervals; it runs to 11 November 2010 so that the 4-day forecast window is filled until the end of the run. The record was distributed with earlier OpenHydroQual examples; its likely origin is the NOAA hourly precipitation archive."
@@ -37,32 +38,33 @@ plots:
     series:
       - {column: "Passive_Pond_depth", label: "Passive pond"}
       - {column: "Smart_Pond_depth", label: "Smart pond"}
-    caption: "The passive pond sits at its 1.5 m crest almost all the time. The smart pond is drawn down before each storm, refills during it and then holds the water until the next forecast."
-  - title: Controlled release from the smart pond
+    caption: "The passive pond empties through its orifice after every storm and is below 50 mm for 83 % of the record. The smart pond is drawn down before a forecast storm, refills during it, and then holds the water until the next forecast: it is empty only 28 % of the time. Both start every large storm with room."
+  - title: Release through the outlet of each pond
     ylabel: Flow (m³/day)
     series:
-      - {column: "Forecast_Valve_flow", label: "Forecast valve"}
-    caption: "Release follows the forecast indicator, capped at 200 m³/day. When the pond is empty the release is cut back to whatever flows in."
+      - {column: "Forecast_Valve_flow", label: "Forecast valve (smart)"}
+      - {column: "Passive_Orifice_flow", label: "Fixed orifice (passive)"}
+    caption: "The valve releases 3,780 m³ over the run, in blocks at up to 200 m³/day ahead of forecast rain; the orifice releases 4,090 m³, as a decaying curve after every storm, peaking at 178 m³/day. Neither sends more than about 2.3 L/s downstream. The difference is when the water leaves, not how fast."
   - title: Spillway overflow
     ylabel: Flow (m³/day)
     series:
       - {column: "Passive_Spillway_flow", label: "Passive pond"}
       - {column: "Smart_Spillway_flow", label: "Smart pond"}
-    caption: "The passive pond spills in every storm (4,870 m³ in total). The smart pond spills only in the two largest events (1,030 m³)."
+    caption: "Once the passive pond has a working orifice the two are almost indistinguishable: 1,006 m³ over three events for the passive pond, 1,025 m³ over five for the smart pond. Both are dominated by the 118 mm storm on day 121."
 ---
 
 ## What this model represents
 
-A conventional stormwater pond is passive: its outlet is a fixed orifice or weir, so the pond cannot tell a dry week from the day before a hurricane. If the pond is meant to keep water (for irrigation, for a permanent pool that settles sediment, or to avoid sending water downstream at all), it is usually full when the next storm arrives and the storm runs straight over the spillway.
+A conventional stormwater pond is passive: its outlet is a fixed orifice sized to drain the design storage over a day or two, so the pond cannot tell a dry week from the day before a hurricane. It empties at the same rate whatever is coming, and it empties whether or not anyone wanted the water kept.
 
 A **smart pond** (also called real-time control, or continuous monitoring and adaptive control, CMAC) adds an actuated valve and a rule that uses a rainfall forecast. When rain is expected, the valve opens and the pond releases water slowly, at a rate the receiving stream can take, so that the pond has room when the storm arrives. When no rain is expected, the valve stays closed and the pond keeps its water.
 
-This example runs two identical 1 ha paved catchments, each draining to an identical 300 m³ pond, through five months of observed hourly rainfall (June to October 2010). The only difference is the valve:
+This example runs two identical 1 ha paved catchments, each draining to an identical 300 m³ pond, through five months of observed hourly rainfall (June to October 2010). The only difference is the outlet:
 
 - **Smart_Pond** has a forecast-controlled valve plus a spillway.
-- **Passive_Pond** has only the spillway.
+- **Passive_Pond** has a fixed 25 mm extended-detention orifice plus the same spillway.
 
-Comparing the two shows what pre-release buys (less overflow) and what it costs (less water kept in storage).
+The two outlets are deliberately matched in capacity: the orifice passes 178 m³/day at the crest, the valve at most 200 m³/day. So this is not a comparison against a pond that cannot drain at all — it is a comparison against a competently designed passive pond, which is the comparison worth making.
 
 ## How it works
 
@@ -77,6 +79,12 @@ with width W = 100 m, slope S = 0.01, n = 0.015, depth d = storage/area and depr
   d ≈ (S/α)^(1/β),  surface area = α·β·d^(β−1)
 
 (The code evaluates d = (S²/(α(S + 0.1)))^(1/β), which equals (S/α)^(1/β) except for a smoothing below about 0.1 m³.) At the crest depth of 1.5 m each pond holds 300 m³ (30 mm of runoff from its catchment) and has a 400 m² water surface. Rain also falls directly on the pond surface, at a rate equal to intensity × surface area. There is no evaporation or seepage.
+
+**Passive outlet.** The passive pond drains through an `orifice` link,
+
+  Q = 86400 · C · A · (19.6 · (h_pond − h_stream))₊^½
+
+with C = 0.6 and A = 0.00049 m² (a 25 mm orifice). The stream is a fixed head 1 m below the pond bottom, so the driving head is depth + 1 m and the orifice still passes about 107 m³/day as the pond empties; the solver limits the outflow of an empty pond to what is flowing in. At the 1.5 m crest the orifice passes 178 m³/day, and a full pond drains in about 1.6 days. That is the standard extended-detention drawdown, and it puts the passive pond's maximum release within 11 % of the valve's 200 m³/day cap.
 
 **Spillways.** Each pond spills over a weir, Q = α_w · (h − z_c)₊^β_w with α_w = 290,000 m³/day per m^1.5, β_w = 1.5 and crest z_c = 1.5 m. This is a broad-crested weir with a discharge coefficient of about 1.7 m^0.5/s and a length of 2 m.
 
@@ -104,16 +112,18 @@ The release does not depend on the water level: the device behaves like a pump o
 
 ## What to look for in the results
 
-- **Pre-release before each storm.** F rises one to three days before each storm. The smart pond is drawn down, and by the start of every large storm in the record it is empty. During the 30 mm storm of day 39 (10 July) the smart pond fills only to 1.31 m and does not spill, while the passive pond, already full, spills its entire inflow.
-- **Holding water after storms.** After a storm passes, F drops back to zero within a day or two if nothing else is forecast, the valve closes, and the smart pond keeps whatever it caught. Its level then stays flat until the next forecast.
-- **Overflow reduction.** Over the 152 days, about 4,830 m³ of runoff reaches each pond. The passive pond spills 4,870 m³ (all of the runoff plus the rain on its surface, in about 30 separate spills). The smart pond spills 1,030 m³, about 21 %, and the remaining 3,780 m³ leaves through the valve at no more than 200 m³/day (2.3 L/s).
-- **Limits of pre-release.** Two events are too large for a 300 m³ pond even when it starts empty: 47 mm on day 42 (13 July), which arrived three days after a 30 mm storm and one day after another 10 mm, and 118 mm on day 121 (30 September). In these the smart pond fills and spills with peaks of 3,770 and 4,450 m³/day, against 4,620 and 4,660 m³/day from the passive pond. Pre-release reduces the overflow volume of large storms but does not attenuate their peak.
-- **The cost.** The smart pond holds on average 98 m³ (33 % of capacity) and is empty 29 % of the time; the passive pond averages 295 m³. Each opening of the valve trades stored water for capacity, including for forecasts of storms that turn out small. Raising S_max, shortening the forecast window or adding a Q_min changes this trade-off.
+- **Both ponds now start every large storm with room.** The orifice empties the passive pond in about a day and a half, so it is below 50 mm of depth for 83 % of the record. The smart pond is drawn down only when F rises, one to three days before a storm, and is empty 28 % of the time. Pre-release is no longer the only way to have capacity.
+- **Overflow is essentially the same.** Over the 152 days about 4,830 m³ of runoff reaches each pond. The passive pond spills 1,006 m³ in three events; the smart pond spills 1,025 m³ in five. The two large events dominate both: 198 and 808 m³ for the passive pond, 235 and 776 m³ for the smart pond, with peaks of 3,430 and 4,340 m³/day against 3,760 and 4,320 m³/day. Neither design attenuates the peak of a storm that exceeds the pond.
+- **This is the result that matters.** Against a pond with no outlet, forecast control appears to cut overflow by 80 %. Against a pond with a correctly sized orifice, it cuts overflow by nothing. The flood benefit claimed for real-time control is largely the benefit of having a working low-flow outlet, and a passive design gets it for free.
+- **What the control actually buys is retention.** The passive pond holds on average 17 m³, 6 % of its capacity, because it is throwing water away between storms whether or not any is coming. The smart pond holds 99 m³, 33 % of capacity — about six times as much — for the same spillway performance. If the pond exists to keep water (irrigation, a permanent pool for settling, reuse, or simply not sending water downstream) the valve delivers that at no cost in flood protection.
+- **Where the water leaves is different too.** The orifice releases 4,090 m³ as a long tail after every storm; the valve releases 3,780 m³ in blocks ahead of forecast rain, so the receiving stream gets the water before the storm rather than during its recession. Whether that helps depends on what is downstream, which this model does not represent.
+- **Tuning the trade-off.** Raising S_max, shortening the forecast window or adding a nonzero Q_min moves the smart pond toward the passive one. Enlarging the orifice moves the passive pond toward a pond that is always empty: more room, less water, no change in spill once the drawdown is faster than the storm spacing.
 
 ## Assumptions and limitations
 
 - The forecast is the observed rainfall, smoothed by the kernel. Real forecasts also miss or overstate storms; this model gives an upper bound on the benefit of forecast-based control.
-- The valve release is imposed and independent of head. A real valve or orifice would release less at low water levels.
-- No evaporation, infiltration or water withdrawal from the ponds. In a real harvesting or wet pond, evaporation would draw down the passive pond between storms and give it some capacity.
+- The valve release is imposed and independent of head, so it behaves like a pump; the orifice on the passive pond is head-driven, as a real outlet is. That difference favours the smart pond slightly at low water levels.
+- The orifice is sized for a 1.6-day drawdown. A slower orifice (a 3- or 5-day drawdown, also common) would keep more water in the passive pond and move its spill volume up; a faster one would empty it sooner and change nothing. The conclusion that forecast control buys retention rather than flood capacity holds across that range, but the numbers do not.
+- No evaporation, infiltration or water withdrawal from the ponds. In a real pond, evaporation and seepage would draw both down further between storms.
 - The catchments are fully paved, with no infiltration, so all rain except depression storage becomes runoff.
 - Downstream effects are not modelled: the stream is a fixed head, so the benefit of releasing water at 200 m³/day in place of spilling at over 4,000 m³/day is visible only in the flow rates.

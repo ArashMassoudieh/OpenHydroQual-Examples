@@ -1102,7 +1102,7 @@
    "track": "storm",
    "level": 3,
    "status": "ready",
-   "summary": "Two identical ponds receive runoff from identical 1 ha catchments through a wet summer. The smart pond opens a valve when rain is forecast for the next four days and holds its water otherwise; the passive pond can only spill. Pre-release cuts spillway overflow by almost 80 %.",
+   "summary": "Two identical ponds receive runoff from identical 1 ha catchments through a wet summer. The smart pond opens a valve when rain is forecast for the next four days and holds its water otherwise; the passive pond drains continuously through a fixed extended-detention orifice. Both spill about 1,000 m\u00b3, but the smart pond keeps six times as much water in storage.",
    "plugins": [
     "precipitation_forcast",
     "Pond_Plugin"
@@ -1112,6 +1112,7 @@
     "Flow control device",
     "Real-time control",
     "Smart vs passive comparison",
+    "Fixed orifice baseline",
     "Observed hourly rainfall"
    ],
    "keywords": [
